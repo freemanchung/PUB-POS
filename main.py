@@ -19,15 +19,41 @@ menu = {
 basket = []
 
 def view_menu():
-    print("view menu")
+    print("\n--- Drinks Menu ---")
+    for category, items in menu.items():
+        print(f"\n{category}:")
+        for item, price in items.items():
+            print(f"  {item}: ${price:.2f}")
+
 def add_to_basket():
-    print("add to basket")
+    item = input("Enter the name of the drink to add to basket: ")
+    for category, items in menu.items():
+        if item in items:
+            basket.append(item)
+            print(f"Added {item} to basket.")
+            return
+    print(f"{item} is not on the menu.")
+
 def view_basket():
-    print("view basket")
+    if not basket:
+        print("Your basket is empty.")
+        return
+    print("\n--- Your Basket ---")
+    for item in basket:
+        for category, items in menu.items():
+            if item in items:
+                print(f"  {item}: ${items[item]:.2f}")
+                break
+
 def checkout():
-    print("checkout")
+    if not basket:
+        print("Your basket is empty.")
+        return
+    total = sum(items[item] for item in basket for category, items in menu.items() if item in items)
+    print(f"Your total is: ${total:.2f}")
+
 def exit():
-    print("exit")
+    print("Thank you for visiting! Goodbye!")
 
 def main():
     while True:
