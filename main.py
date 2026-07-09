@@ -34,6 +34,13 @@ def add_to_basket():
             return
     print(f"{item} is not on the menu.")
 
+def remove_last_item():
+    if basket:
+        item = basket.pop()
+        print(f"Removed {item} from basket.")
+    else:
+        print("Your basket is empty.")
+
 def view_basket():
     if not basket:
         print("Your basket is empty.")
@@ -60,21 +67,24 @@ def main():
         print("\nWelcome to the Pub! Please select an option:")
         print("1. View Menu")
         print("2. Add Item to Basket")
-        print("3. View Basket")
-        print("4. Checkout")
-        print("5. Exit")
+        print("3. Remove Last Item from Basket")
+        print("4. View Basket")
+        print("5. Checkout")
+        print("6. Exit")
 
-        choice = input("Enter your choice (1-5): ")
+        choice = input("Enter your choice (1-6): ")
 
         if choice == '1':
             view_menu()
         elif choice == '2':
             add_to_basket()
         elif choice == '3':
-            view_basket()
+            remove_last_item()
         elif choice == '4':
-            checkout()
+            view_basket()
         elif choice == '5':
+            checkout()
+        elif choice == '6':
             exit()
         else:
             print("Invalid choice. Please try again.")
