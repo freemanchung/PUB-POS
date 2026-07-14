@@ -1,4 +1,4 @@
-# Pub POS System (UK)
+#Pub POS System 
 
 A Python point-of-sale cashier system designed for British pubs and cocktail bars.  
 It allows local pubs to create a custom drinks menu, process customer orders, calculate totals, and generate receipts.

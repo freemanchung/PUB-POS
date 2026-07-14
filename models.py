@@ -38,6 +38,51 @@ class Sale:
         self.table = table
     def add_order(self, order):
         self.orders.append(order)
+    def add_to_sale():
+    # Input and validation
+        try:
+            item_id = int(input("Enter the id of the drink to add to sale: "))
+            quantity = int(input("Enter the quantity: "))
+        except ValueError:
+            print("Invalid input. Please enter a valid number.")
+            return
+        if quantity <= 0:
+            print("Quantity must be greater than zero.")
+            return
+        # add item to sale
+        item = sample_menu.find_item(item_id)
+        if item:
+            order = Order(order_id=len(current_sale.orders) + 1, item=item, quantity=quantity)
+            current_sale.add_order(order)
+            print(f"Added {item.name} (x{quantity}) to sale.")
+            order_id = len(current_sale.orders) + 1
+        else:
+            print(f"Item with ID {item_id} is not on the menu.")
+        print(f"Item with ID {item_id} is not on the menu.")
+
+    def remove_last_item():
+        if current_sale.orders:
+            order = current_sale.orders.pop()
+            print(f"Removed {order.item.name} (x{order.quantity}) from sale.")
+        else:
+            print("Your sale is empty.")
+
+    def view_sale():
+        if not current_sale.orders:
+            print("Your sale is empty.")
+            return
+        print("\n--- Your Sale ---")
+        for order in current_sale.orders:
+            item = order.item
+            print(f"  {item.name} (x{order.quantity}): £{item.price * order.quantity:.2f}")
+
+    def checkout():
+        if not current_sale.orders:
+            print("Your sale is empty.")
+            return
+        total = sum(item.price for order in current_sale.orders for item in [order.item] * order.quantity)
+        print(f"Your total is: £{total:.2f}")
+
 class Order:
     def __init__(self,order_id,item,quantity,discount=None):
         self.order_id = order_id
