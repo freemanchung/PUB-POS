@@ -1,74 +1,77 @@
+from models import Item, Menu, Sale, Order
 # sample menu
-menu = {
-    "Draught Ales": {
-        "Guinness": 5.55,
-        "London Pride": 4.80,
-        "Camden Pale Ale": 5.50
-    },
-    "Cocktails": {
-        "Mojito": 8.50,
-        "Espresso Martini": 9.00,
-        "Old Fashioned": 9.50
-    },
-    "Soft Drinks": {
-        "Coke": 2.80,
-        "Lemonade": 2.60,
-        "Orange Juice": 2.90
-    }
-}
-basket = []
+sample_menu = Menu(menu_id=1)
+sample_menu.add_item(Item(item_id=1, name="Guinness", price=5.55, category="Draught Ales", promo=None))
+sample_menu.add_item(Item(item_id=2, name="London Pride", price=4.80, category="Draught Ales", promo=None))
+sample_menu.add_item(Item(item_id=3, name="Camden Pale Ale", price=5.50, category="Draught Ales", promo=None))
+sample_menu.add_item(Item(item_id=4, name="Mojito", price=8.50, category="Cocktails", promo=None))
+sample_menu.add_item(Item(item_id=5, name="Espresso Martini", price=9.00, category="Cocktails", promo=None))
+sample_menu.add_item(Item(item_id=6, name="Oldc Fashioned", price=9.50, category="Cocktails", promo=None))
+sample_menu.add_item(Item(item_id=7, name="Coke", price=2.80, category="Soft Drinks", promo=None))
+sample_menu.add_item(Item(item_id=8, name="Lemonade", price=2.60, category="Soft Drinks", promo=None))
+sample_menu.add_item(Item(item_id=9, name="Orange Juice", price=2.90, category="Soft Drinks", promo=None))
+
+current_sale = Sale(1, 1)
 
 def view_menu():
     print("\n--- Drinks Menu ---")
-    for category, items in menu.items():
-        print(f"\n{category}:")
-        for item, price in items.items():
-            print(f"  {item}: ${price:.2f}")
+    sample_menu.display()
 
-def add_to_basket():
-    item = input("Enter the name of the drink to add to basket: ")
-    for category, items in menu.items():
-        if item in items:
-            basket.append(item)
-            print(f"Added {item} to basket.")
-            return
-    print(f"{item} is not on the menu.")
+def add_to_sale():
+    # Input and validation
+    try:
+        item_id = int(input("Enter the id of the drink to add to sale: "))
+        quantity = int(input("Enter the quantity: "))
+    except ValueError:
+        print("Invalid input. Please enter a valid number.")
+        return
+    if quantity <= 0:
+        print("Quantity must be greater than zero.")
+        return
+    # add item to sale
+    item = sample_menu.find_item(item_id)
+    if item:
+        order = Order(order_id=len(current_sale.orders) + 1, item=item, quantity=quantity)
+        current_sale.add_order(order)
+        print(f"Added {item.name} (x{quantity}) to sale.")
+        order_id = len(current_sale.orders) + 1
+    else:
+        print(f"Item with ID {item_id} is not on the menu.")
+    print(f"Item with ID {item_id} is not on the menu.")
 
 def remove_last_item():
-    if basket:
-        item = basket.pop()
-        print(f"Removed {item} from basket.")
+    if current_sale.orders:
+        order = current_sale.orders.pop()
+        print(f"Removed {order.item.name} (x{order.quantity}) from sale.")
     else:
-        print("Your basket is empty.")
+        print("Your sale is empty.")
 
-def view_basket():
-    if not basket:
-        print("Your basket is empty.")
+def view_sale():
+    if not current_sale.orders:
+        print("Your sale is empty.")
         return
-    print("\n--- Your Basket ---")
-    for item in basket:
-        for category, items in menu.items():
-            if item in items:
-                print(f"  {item}: ${items[item]:.2f}")
-                break
+    print("\n--- Your Sale ---")
+    for order in current_sale.orders:
+        item = order.item
+        print(f"  {item.name} (x{order.quantity}): £{item.price * order.quantity:.2f}")
 
 def checkout():
-    if not basket:
-        print("Your basket is empty.")
+    if not current_sale.orders:
+        print("Your sale is empty.")
         return
-    total = sum(items[item] for item in basket for category, items in menu.items() if item in items)
-    print(f"Your total is: ${total:.2f}")
+    total = sum(item.price for order in current_sale.orders for item in [order.item] * order.quantity)
+    print(f"Your total is: £{total:.2f}")
 
-def exit():
+def say_goodbye():
     print("Thank you for visiting! Goodbye!")
 
 def main():
     while True:
         print("\nWelcome to the Pub! Please select an option:")
         print("1. View Menu")
-        print("2. Add Item to Basket")
-        print("3. Remove Last Item from Basket")
-        print("4. View Basket")
+        print("2. Add Item to Sale")
+        print("3. Remove Last Item from Sale")
+        print("4. View Sale")
         print("5. Checkout")
         print("6. Exit")
 
@@ -77,15 +80,16 @@ def main():
         if choice == '1':
             view_menu()
         elif choice == '2':
-            add_to_basket()
+            add_to_sale()
         elif choice == '3':
             remove_last_item()
         elif choice == '4':
-            view_basket()
+            view_sale()
         elif choice == '5':
             checkout()
         elif choice == '6':
-            exit()
+            say_goodbye()
+            return False
         else:
             print("Invalid choice. Please try again.")
 
