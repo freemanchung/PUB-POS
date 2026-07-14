@@ -10,14 +10,19 @@ class Menu:
         print("\n--- Menu ---")
         for item in self.items:
             item.display()
+    def find_item(self, item_id):
+        for item in self.items:
+            if item.item_id == item_id:
+                return item
+        return None
 class Item:
-    def __init__(self, item_id, name, price, category, promo, instructions=None):
+    def __init__(self, item_id, name, price, category, promo=None, instructions=None):
         self.item_id = item_id
         self.name = name
         self.price = price
         self.category = category
-        self.promo = promo
-        self.instructions = instructions or None
+        self.promo = promo 
+        self.instructions = instructions
     def display(self):
         promo_text = f" (Promo: {self.promo})" if self.promo else ""
         print(f"{self.name} - £{self.price:.2f}{promo_text}")
@@ -34,14 +39,19 @@ class Sale:
     def add_order(self, order):
         self.orders.append(order)
 class Order:
-    def __init__(self,order_id,item_id,quantity,discount=None):
+    def __init__(self,order_id,item,quantity,discount=None):
         self.order_id = order_id
-        self.item_id = item_id
+        self.item = item
         self.quantity = quantity
         self.discount = discount or None
+        self.line_total = self.item.price * self.quantity
+    
     def display(self):
         print(f"Order ID: {self.order_id}")
-        print(f"Item ID: {self.item_id}")
+        print(f"Item: {self.item.name}")
         print(f"Quantity: {self.quantity}")
+        print(f"Price: £{self.item.price:.2f}")
+        print(f"Line Total: £{self.line_total:.2f}")
         if self.discount:
-            print(f"Discount: {self.discount}")
+            print(f"Discount: {self.discount}") 
+
