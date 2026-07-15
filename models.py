@@ -36,33 +36,12 @@ class Sale:
         self.sale_id = sale_id
         self.orders = []
         self.table = table
-    def add_order(self, order):
+    def add_order(self,order):
         self.orders.append(order)
-    def add_to_sale():
-    # Input and validation
-        try:
-            item_id = int(input("Enter the id of the drink to add to sale: "))
-            quantity = int(input("Enter the quantity: "))
-        except ValueError:
-            print("Invalid input. Please enter a valid number.")
-            return
-        if quantity <= 0:
-            print("Quantity must be greater than zero.")
-            return
-        # add item to sale
-        item = sample_menu.find_item(item_id)
-        if item:
-            order = Order(order_id=len(current_sale.orders) + 1, item=item, quantity=quantity)
-            current_sale.add_order(order)
-            print(f"Added {item.name} (x{quantity}) to sale.")
-            order_id = len(current_sale.orders) + 1
-        else:
-            print(f"Item with ID {item_id} is not on the menu.")
-        print(f"Item with ID {item_id} is not on the menu.")
 
-    def remove_last_item():
-        if current_sale.orders:
-            order = current_sale.orders.pop()
+    def remove_last_order(self):
+        if self.orders:
+            order = self.orders.pop()
             print(f"Removed {order.item.name} (x{order.quantity}) from sale.")
         else:
             print("Your sale is empty.")
@@ -72,15 +51,15 @@ class Sale:
             print("Your sale is empty.")
             return
         print("\n--- Your Sale ---")
-        for order in current_sale.orders:
+        for order in self.orders:
             item = order.item
             print(f"  {item.name} (x{order.quantity}): £{item.price * order.quantity:.2f}")
 
-    def checkout():
-        if not current_sale.orders:
+    def checkout(self):
+        if not self.orders:
             print("Your sale is empty.")
             return
-        total = sum(item.price for order in current_sale.orders for item in [order.item] * order.quantity)
+        total = sum(item.price for order in self.orders for item in [order.item] * order.quantity)
         print(f"Your total is: £{total:.2f}")
 
 class Order:
@@ -99,4 +78,5 @@ class Order:
         print(f"Line Total: £{self.line_total:.2f}")
         if self.discount:
             print(f"Discount: {self.discount}") 
+        
 

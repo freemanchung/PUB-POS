@@ -1,0 +1,53 @@
+{
+  "menu_id": 1,
+  "items": [
+    {
+      "item_id": 1,
+      "name": "Guinness",
+      "price": 5.95,
+      "category": "Draught Ales",
+      "promo": null,
+      "instructions": null
+    },
+    {
+      "item_id": 2,
+      "name": "London Pride",
+      "price": 4.8,
+      "category": "Draught Ales",
+      "promo": null,
+      "instructions": null
+    },
+    {
+      "item_id": 3,
+      "name": "Camden Pale Ale",
+      "price": 5.5,
+      "category": "Draught Ales",
+      "promo": null,
+      "instructions": null
+    },
+    {
+      "item_id": 4,
+      "name": "Mojito",
+      "price": 8.5,
+      "category": "Cocktails",
+      "promo": "2 for £13",
+      "instructions": "Muddle lime, mint and sugar. Add rum, ice and soda."
+    },
+    {
+      "item_id": 5,
+      "name": "Espresso Martini",
+      "price": 9.0,
+      "category": "Cocktails",
+      "promo": null,
+      "instructions": "Shake vodka, coffee liqueur and espresso with ice."
+    },
+    {
+      "item_id": 6,
+      "name": "Coke",
+      "price": 2.8,
+      "category": "Soft Drinks",
+      "promo": null,
+      "instructions": null
+    }
+  ]
+}
