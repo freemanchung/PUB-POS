@@ -26,57 +26,67 @@ class Item:
     def display(self):
         promo_text = f" (Promo: {self.promo})" if self.promo else ""
         print(f"{self.name} - £{self.price:.2f}{promo_text}")
-        if self.instructions:
-            print(f" Instructions: {self.instructions}")
-        if self.promo:
-            print(f" Promo: {self.promo}")
 # sale and basket are interchangable
 class Sale:
-    def __init__(self,sale_id,table):
+    def __init__(self, sale_id, table=None):
         self.sale_id = sale_id
         self.orders = []
         self.table = table
-    def add_order(self,order):
+        self.paid = False
+
+    def add_order(self, order):
         self.orders.append(order)
 
     def remove_last_order(self):
         if self.orders:
             order = self.orders.pop()
-            print(f"Removed {order.item.name} (x{order.quantity}) from sale.")
-        else:
-            print("Your sale is empty.")
+            print(
+                f"Removed {order.item.name} "
+                f"(x{order.quantity}) from sale."
+            )
+            return order
 
-    def view_sale():
-        if not current_sale.orders:
+        print("Your sale is empty.")
+        return None
+
+    def subtotal(self):
+        return sum(order.line_total() for order in self.orders)
+
+    def view_sale(self):
+        if not self.orders:
             print("Your sale is empty.")
             return
+
         print("\n--- Your Sale ---")
+
         for order in self.orders:
-            item = order.item
-            print(f"  {item.name} (x{order.quantity}): £{item.price * order.quantity:.2f}")
+            order.display()
+
+        print(f"Subtotal: £{self.subtotal():.2f}")
 
     def checkout(self):
         if not self.orders:
             print("Your sale is empty.")
-            return
-        total = sum(item.price for order in self.orders for item in [order.item] * order.quantity)
-        print(f"Your total is: £{total:.2f}")
+            return False
 
+        print(f"Your total is: £{self.subtotal():.2f}")
+        self.paid = True
+        return True
+    
 class Order:
-    def __init__(self,order_id,item,quantity,discount=None):
+    def __init__(self, order_id, item, quantity, discount=None):
         self.order_id = order_id
         self.item = item
         self.quantity = quantity
-        self.discount = discount or None
-        self.line_total = self.item.price * self.quantity
-    
-    def display(self):
-        print(f"Order ID: {self.order_id}")
-        print(f"Item: {self.item.name}")
-        print(f"Quantity: {self.quantity}")
-        print(f"Price: £{self.item.price:.2f}")
-        print(f"Line Total: £{self.line_total:.2f}")
-        if self.discount:
-            print(f"Discount: {self.discount}") 
-        
+        self.discount = discount
 
+    def line_total(self):
+        return self.item.price * self.quantity
+    def display(self):
+        print(
+            f"{self.order_id}. "
+            f"{self.quantity} x {self.item.name} "
+            f"= £{self.line_total():.2f}"
+        )
+        if self.discount:
+            print(f"   Discount: {self.discount}")
