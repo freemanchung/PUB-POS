@@ -1,4 +1,4 @@
-# create a menu manager for the pub-pos 
+# create a menu manager for the pub-pos - with manager mode
 
 from models import Item, Menu, Sale
 

@@ -1,17 +1,28 @@
 from models import Item, Menu, Sale, Order
+from storage import load_menu
 # sample menu
-sample_menu = Menu(menu_id=1)
-sample_menu.add_item(Item(item_id=1, name="Guinness", price=5.55, category="Draught Ales", promo=None))
-sample_menu.add_item(Item(item_id=2, name="London Pride", price=4.80, category="Draught Ales", promo=None))
-sample_menu.add_item(Item(item_id=3, name="Camden Pale Ale", price=5.50, category="Draught Ales", promo=None))
-sample_menu.add_item(Item(item_id=4, name="Mojito", price=8.50, category="Cocktails", promo=None))
-sample_menu.add_item(Item(item_id=5, name="Espresso Martini", price=9.00, category="Cocktails", promo=None))
-sample_menu.add_item(Item(item_id=6, name="Oldc Fashioned", price=9.50, category="Cocktails", promo=None))
-sample_menu.add_item(Item(item_id=7, name="Coke", price=2.80, category="Soft Drinks", promo=None))
-sample_menu.add_item(Item(item_id=8, name="Lemonade", price=2.60, category="Soft Drinks", promo=None))
-sample_menu.add_item(Item(item_id=9, name="Orange Juice", price=2.90, category="Soft Drinks", promo=None))
-
+menu = load_menu('menu.json')
 current_sale = Sale(1, 1)
+
+def add_order_to_sale():
+    menu.display()
+    try:
+        item_id = int(input("Enter item ID: "))
+        quantity = int(input("Enter quantity: "))
+    except ValueError:
+        print("Item ID and quantity must be whole numbers.")
+        return
+    if quantity <= 0:
+        print("Quantity must be greater than zero.")
+        return
+    item = menu.find_item(item_id)
+    if item is None:
+        print("Item not found.")
+        return
+    order_id = len(current_sale.orders) + 1
+    order = Order(order_id, item, quantity)
+    current_sale.add_order(order)
+    print(f"Added {item.name} (x{quantity}) to sale.")
 
 def say_goodbye():
     print("Thank you for visiting! Goodbye!")
@@ -20,8 +31,8 @@ def main():
     while True:
         print("\nWelcome to the Pub! Please select an option:")
         print("1. View Menu")
-        print("2. Add Item to Sale")
-        print("3. Remove Last Item from Sale")
+        print("2. Add Order to Sale")
+        print("3. Remove Last Order from Sale")
         print("4. View Sale")
         print("5. Checkout")
         print("6. Exit")
@@ -29,11 +40,11 @@ def main():
         choice = input("Enter your choice (1-6): ")
 
         if choice == '1':
-            current_sale.view_menu()
+            menu.display()
         elif choice == '2':
-            current_sale.add_to_sale()
+            add_order_to_sale()
         elif choice == '3':
-            current_sale.remove_last_item()
+            current_sale.remove_last_order()
         elif choice == '4':
             current_sale.view_sale()
         elif choice == '5':
