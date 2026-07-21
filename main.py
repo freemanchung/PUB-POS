@@ -1,9 +1,172 @@
-from models import Item, Menu, Sale, Order
+from models import Item, Order, Sale
 from storage import load_menu
-# sample menu
-menu = load_menu('menu.json')
+from menu_manager import (
+    add_item,
+    add_promo,
+    remove_item,
+    remove_promo,
+    update_item_name,
+    update_price,
+)
+# load menu
+MENU_FILE = "menu.json"
+menu = load_menu(MENU_FILE)
 current_sale = Sale(1, 1)
+# manager mode
+def manager_mode():
+    while True:
+        print("\n--- Manager Mode ---")
+        print("1. View Menu")
+        print("2. Add Item")
+        print("3. Update Price")
+        print("4. Update Item Name")
+        print("5. Add Promo")
+        print("6. Remove Promo")
+        print("7. Remove Item")
+        print("8. Return to Cashier")
+        choice = input("Enter your choice (1-8): ").strip()
+        if choice == "1":
+                menu.display()
 
+        elif choice == "2":
+            manager_add_item()
+
+        elif choice == "3":
+            manager_update_price()
+
+        elif choice == "4":
+            manager_update_name()
+
+        elif choice == "5":
+            manager_add_promo()
+
+        elif choice == "6":
+            manager_remove_promo()
+
+        elif choice == "7":
+            manager_remove_item()
+
+        elif choice == "8":
+            break
+
+        else:
+            print("Invalid choice.")
+# manager functions
+def get_manager_item():
+    menu.display()
+
+    try:
+        item_id = int(input("\nEnter item ID: "))
+    except ValueError:
+        print("Item ID must be a whole number.")
+        return None
+
+    item = menu.find_item(item_id)
+
+    if item is None:
+        print("Item not found.")
+
+    return item
+def manager_add_item():
+    name = input("Item name: ").strip()
+    category = input("Category: ").strip()
+
+    if not name or not category:
+        print("Name and category cannot be empty.")
+        return
+
+    try:
+        price = float(input("Price: £"))
+    except ValueError:
+        print("Price must be a number.")
+        return
+
+    if price < 0:
+        print("Price cannot be negative.")
+        return
+
+    promo = input("Promo, or leave blank: ").strip()
+    instructions = input("Instructions, or leave blank: ").strip()
+
+    item = Item(
+        item_id=menu.next_item_id(),
+        name=name,
+        price=price,
+        category=category,
+        promo=promo or None,
+        instructions=instructions or None
+    )
+
+    add_item(menu, item, MENU_FILE)
+def manager_update_price():
+    item = get_manager_item()
+
+    if item is None:
+        return
+
+    try:
+        new_price = float(input("New price: £"))
+    except ValueError:
+        print("Price must be a number.")
+        return
+
+    if new_price < 0:
+        print("Price cannot be negative.")
+        return
+
+    update_price(item, new_price, menu, MENU_FILE)
+def manager_update_name():
+    item = get_manager_item()
+
+    if item is None:
+        return
+
+    new_name = input("New name: ").strip()
+
+    if not new_name:
+        print("Name cannot be empty.")
+        return
+
+    update_item_name(item, new_name, menu, MENU_FILE)
+def manager_add_promo():
+    item = get_manager_item()
+
+    if item is None:
+        return
+
+    promo_text = input("Promo description: ").strip()
+
+    if not promo_text:
+        print("Promo cannot be empty.")
+        return
+
+    add_promo(item, promo_text, menu, MENU_FILE)
+
+
+def manager_remove_promo():
+    item = get_manager_item()
+
+    if item is None:
+        return
+
+    remove_promo(item, menu, MENU_FILE)
+def manager_remove_item():
+    item = get_manager_item()
+
+    if item is None:
+        return
+
+    confirmation = input(
+        f"Remove {item.name}? Enter y to confirm: "
+    ).strip().lower()
+
+    if confirmation != "y":
+        print("Removal cancelled.")
+        return
+
+    remove_item(menu, item.item_id, MENU_FILE)
+
+# add order to sale input
 def add_order_to_sale():
     menu.display()
     try:
@@ -29,15 +192,15 @@ def say_goodbye():
 
 def main():
     while True:
-        print("\nWelcome to the Pub! Please select an option:")
         print("1. View Menu")
-        print("2. Add Order to Sale")
+        print("2. Add Order")
         print("3. Remove Last Order from Sale")
         print("4. View Sale")
         print("5. Checkout")
-        print("6. Exit")
+        print("6. Manager Mode")
+        print("7. Exit")
 
-        choice = input("Enter your choice (1-6): ")
+        choice = input("Enter your choice (1-7): ")
 
         if choice == '1':
             menu.display()
@@ -50,8 +213,10 @@ def main():
         elif choice == '5':
             current_sale.checkout()
         elif choice == '6':
+            manager_mode()
+        elif choice == '7':
             say_goodbye()
-            return False
+            break
         else:
             print("Invalid choice. Please try again.")
 

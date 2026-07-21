@@ -6,6 +6,8 @@ class Menu:
         self.items = []
     def add_item(self, item):
         self.items.append(item)
+    def remove_item(self, item):
+        self.items.remove(item)
     def display(self):
         print("\n--- Menu ---")
         for item in self.items:
@@ -15,6 +17,11 @@ class Menu:
             if item.item_id == item_id:
                 return item
         return None
+    def next_item_id(self):
+        if not self.items:
+            return 1
+        return max(item.item_id for item in self.items) + 1
+
 class Item:
     def __init__(self, item_id, name, price, category, promo=None, instructions=None):
         self.item_id = item_id

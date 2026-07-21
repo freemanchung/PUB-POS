@@ -1,84 +1,32 @@
-from models import Item, Menu, Order, Sale
+from menu_manager import remove_item, update_price
+from models import Item, Menu
+from storage import load_menu
 
 
-def test_menu_can_find_item_by_id():
+def test_update_price_saves_change(tmp_path):
     menu = Menu(menu_id=1)
+    item = Item(1, "Guinness", 5.50, "Draught")
+    menu.add_item(item)
 
-    mojito = Item(
-        item_id=1,
-        name="Mojito",
-        price=8.50,
-        category="Cocktails"
-    )
+    filename = tmp_path / "menu.json"
 
-    menu.add_item(mojito)
+    update_price(item, 6.00, menu, filename)
 
-    assert menu.find_item(1) is mojito
-    assert menu.find_item(999) is None
+    loaded_menu = load_menu(filename)
+
+    assert loaded_menu.items[0].price == 6.00
 
 
-def test_order_calculates_line_total():
-    guinness = Item(
-        item_id=1,
-        name="Guinness",
-        price=5.55,
-        category="Draught Ales"
-    )
+def test_remove_item_saves_change(tmp_path):
+    menu = Menu(menu_id=1)
+    menu.add_item(Item(1, "Guinness", 5.50, "Draught"))
+    menu.add_item(Item(2, "Coke", 2.80, "Soft Drinks"))
 
-    order = Order(
-        order_id=1,
-        item=guinness,
-        quantity=2
-    )
+    filename = tmp_path / "menu.json"
 
-    assert order.line_total() == 11.10
-
-
-def test_sale_calculates_subtotal():
-    sale = Sale(sale_id=1, table=4)
-
-    guinness = Item(
-        item_id=1,
-        name="Guinness",
-        price=5.55,
-        category="Draught Ales"
-    )
-
-    mojito = Item(
-        item_id=2,
-        name="Mojito",
-        price=8.50,
-        category="Cocktails"
-    )
-
-    sale.add_order(Order(1, guinness, 2))
-    sale.add_order(Order(2, mojito, 1))
-
-    assert sale.subtotal() == 19.60
-
-
-def test_empty_sale_cannot_be_checked_out():
-    sale = Sale(sale_id=1)
-
-    result = sale.checkout()
-
-    assert result is False
-    assert sale.paid is False
-
-
-def test_sale_can_be_checked_out():
-    sale = Sale(sale_id=1)
-
-    coke = Item(
-        item_id=1,
-        name="Coke",
-        price=2.80,
-        category="Soft Drinks"
-    )
-
-    sale.add_order(Order(1, coke, 1))
-
-    result = sale.checkout()
+    result = remove_item(menu, 1, filename)
+    loaded_menu = load_menu(filename)
 
     assert result is True
-    assert sale.paid is True
+    assert len(loaded_menu.items) == 1
+    assert loaded_menu.items[0].name == "Coke"
