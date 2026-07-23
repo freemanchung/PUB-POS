@@ -1,6 +1,6 @@
 import json
+from pathlib import Path
 from models import Item, Menu
-
 def load_menu(filename):
     try:
         with open(filename, 'r') as file:
@@ -11,7 +11,6 @@ def load_menu(filename):
     except json.JSONDecodeError:
         print(f"Error: The file '{filename}' is not a valid JSON file.")
         return None
-
     menu = Menu(menu_id=data['menu_id'])
     for item_data in data['items']:
         item = Item(
@@ -83,3 +82,20 @@ def save_sale(sale, filename):
             indent=2,
             ensure_ascii=False
         )
+
+def save_receipt(sale, directory="receipts"):
+    receipt_directory = Path(directory)
+    receipt_directory.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+    timestamp = sale.completed_at
+    filename = (
+        receipt_directory
+        / f"receipt_{sale.sale_id}_{timestamp}.txt"
+    )
+
+    with open(filename, "w", encoding="utf-8") as file:
+        file.write(sale.receipt_text())
+
+    return filename
