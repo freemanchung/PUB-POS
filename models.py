@@ -79,6 +79,8 @@ class Sale:
             return
 
         print("\n--- Your Sale ---")
+        if self.table is not None:
+            print(f"Table: {self.table}")
 
         for order in self.orders:
             order.display()
@@ -184,6 +186,51 @@ class Sale:
         self.completed_at = datetime.now()
 
         return True
+    # receipts
+    def receipt_text(self):
+        if not self.paid:
+            return "Receipt unavailable: sale has not been completed."
+
+        lines = []
+
+        lines.append("=" * 32)
+        lines.append("         THE PYTHON PUB")
+        lines.append("=" * 32)
+        lines.append(f"Sale ID: {self.sale_id}")
+
+        if self.table is not None:
+            lines.append(f"Table: {self.table}")
+
+        lines.append(f"Completed: {self.completed_at}")
+        lines.append("-" * 32)
+
+        for order in self.orders:
+            lines.append(
+                f"{order.quantity} x {order.item.name}"
+            )
+
+            lines.append(
+                f"  £{order.item.price:.2f} each"
+                f"      £{order.line_total():.2f}"
+            )
+
+            if order.discount:
+                lines.append(
+                    f"  Discount: {order.discount}"
+                )
+
+        lines.append("-" * 32)
+        lines.append(
+            f"TOTAL: £{self.subtotal():.2f}"
+        )
+        lines.append(
+            f"PAID BY: {self.payment_method.upper()}"
+        )
+        lines.append("=" * 32)
+        lines.append("       Thank you!")
+        lines.append("=" * 32)
+
+        return "\n".join(lines)
 class Order:
     def __init__(self, order_id, item, quantity, discount=None):
         self.order_id = order_id
