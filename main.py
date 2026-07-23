@@ -1,5 +1,5 @@
 from models import Item, Order, Sale
-from storage import load_menu, save_menu, save_sale
+from storage import load_menu, save_menu, save_sale, save_receipt
 from menu_manager import (
     add_item,
     add_promo,
@@ -157,12 +157,7 @@ def say_goodbye():
 # new sale and checkout 
 def create_new_sale(previous_sale):
     new_sale_id = previous_sale.sale_id + 1
-    try:
-        table = int(input("Enter table number for new sale: "))
-    except ValueError:
-        print("Invalid table number. Using no table.")
-        table = None
-    return Sale(sale_id=new_sale_id, table=table)
+    return Sale(sale_id=new_sale_id, table=None)
 def checkout_current_sale():
     global current_sale
     if not current_sale.orders:
@@ -180,6 +175,15 @@ def checkout_current_sale():
     else:
         print("Invalid payment method.")
         return
+    try:
+        table = int(input("Enter table number: "))
+    except ValueError:
+        print("Table number must be a whole number.")
+        return
+    if table<=0:
+        print("Table number must be a positive whole number")
+        return
+    current_sale.table = table
     confirmation = input(
         f"Confirm payment of £{current_sale.subtotal():.2f}? "
         "Enter y to confirm: "
@@ -191,6 +195,9 @@ def checkout_current_sale():
     if not completed:
         return
     save_sale(current_sale, SALES_FILE)
+    receipt_filename = save_receipt(current_sale)
+    print("\n"+current_sale.receipt_text())
+    print(f"\nReceipt saved to {receipt_filename}.")
     print("\nPayment successful.")
     print(f"Sale {current_sale.sale_id} has been saved.")
     current_sale = create_new_sale(current_sale)
