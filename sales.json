@@ -1,1 +1,213 @@
-[]
+[
+  {
+    "sale_id": 1,
+    "orders": [
+      {
+        "order_id": 1,
+        "item": {
+          "item_id": 2,
+          "name": "London Pride",
+          "price": 4.8
+        },
+        "quantity": 2,
+        "discount": null,
+        "line_total": 9.6
+      }
+    ],
+    "table": 1,
+    "paid": true,
+    "payment_method": "card",
+    "completed_at": "2026-07-23T14:40:41",
+    "subtotal": 9.6
+  },
+  {
+    "sale_id": 1,
+    "orders": [
+      {
+        "order_id": 1,
+        "item": {
+          "item_id": 1,
+          "name": "Guinness",
+          "price": 5.55
+        },
+        "quantity": 2,
+        "discount": null,
+        "line_total": 11.1
+      }
+    ],
+    "table": 1,
+    "paid": true,
+    "payment_method": "card",
+    "completed_at": "2026-07-23T14:44:16",
+    "subtotal": 11.1
+  },
+  {
+    "sale_id": 1,
+    "orders": [
+      {
+        "order_id": 1,
+        "item": {
+          "item_id": 2,
+          "name": "London Pride",
+          "price": 4.8
+        },
+        "quantity": 2,
+        "discount": null,
+        "line_total": 9.6
+      }
+    ],
+    "table": 1,
+    "paid": true,
+    "payment_method": "card",
+    "completed_at": "2026-07-23T14:44:42",
+    "subtotal": 9.6
+  },
+  {
+    "sale_id": 1,
+    "orders": [
+      {
+        "order_id": 1,
+        "item": {
+          "item_id": 2,
+          "name": "London Pride",
+          "price": 4.8
+        },
+        "quantity": 2,
+        "discount": null,
+        "line_total": 9.6
+      }
+    ],
+    "table": 1,
+    "paid": true,
+    "payment_method": "card",
+    "completed_at": "2026-07-23T14:45:29",
+    "subtotal": 9.6
+  },
+  {
+    "sale_id": 1,
+    "orders": [
+      {
+        "order_id": 1,
+        "item": {
+          "item_id": 1,
+          "name": "Guinness",
+          "price": 5.55
+        },
+        "quantity": 2,
+        "discount": null,
+        "line_total": 11.1
+      }
+    ],
+    "table": 2,
+    "paid": true,
+    "payment_method": "card",
+    "completed_at": "2026-07-23T14:53:49",
+    "subtotal": 11.1
+  },
+  {
+    "sale_id": 2,
+    "orders": [
+      {
+        "order_id": 1,
+        "item": {
+          "item_id": 4,
+          "name": "Mojito",
+          "price": 8.5
+        },
+        "quantity": 4,
+        "discount": null,
+        "line_total": 34.0
+      },
+      {
+        "order_id": 2,
+        "item": {
+          "item_id": 4,
+          "name": "Mojito",
+          "price": 8.5
+        },
+        "quantity": 4,
+        "discount": null,
+        "line_total": 34.0
+      }
+    ],
+    "table": 11,
+    "paid": true,
+    "payment_method": "cash",
+    "completed_at": "2026-07-23T14:54:51",
+    "subtotal": 68.0
+  },
+  {
+    "sale_id": 1,
+    "orders": [
+      {
+        "order_id": 1,
+        "item": {
+          "item_id": 1,
+          "name": "Guinness",
+          "price": 5.55
+        },
+        "quantity": 44,
+        "discount": null,
+        "line_total": 244.2
+      }
+    ],
+    "table": 23,
+    "paid": true,
+    "payment_method": "cash",
+    "completed_at": "2026-07-23T14:56:21",
+    "subtotal": 244.2
+  },
+  {
+    "sale_id": 2,
+    "orders": [
+      {
+        "order_id": 1,
+        "item": {
+          "item_id": 2,
+          "name": "London Pride",
+          "price": 4.8
+        },
+        "quantity": 2,
+        "discount": null,
+        "line_total": 9.6
+      }
+    ],
+    "table": 2,
+    "paid": true,
+    "payment_method": "card",
+    "completed_at": "2026-07-23T14:56:59",
+    "subtotal": 9.6
+  },
+  {
+    "sale_id": 1,
+    "orders": [
+      {
+        "order_id": 1,
+        "item": {
+          "item_id": 1,
+          "name": "Guinness",
+          "price": 5.55
+        },
+        "quantity": 3,
+        "discount": null,
+        "line_total": 16.65
+      },
+      {
+        "order_id": 2,
+        "item": {
+          "item_id": 4,
+          "name": "Mojito",
+          "price": 8.5
+        },
+        "quantity": 5,
+        "discount": null,
+        "line_total": 42.5
+      }
+    ],
+    "table": 22,
+    "paid": true,
+    "payment_method": "cash",
+    "completed_at": "2026-08-02T18:06:20",
+    "subtotal": 51.15
+  }
+]
