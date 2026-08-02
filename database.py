@@ -12,6 +12,7 @@ def connect_database(filename="pub_pos.db"):
     return connection
 def create_tables(filename="pub_pos.db"):
     connection = connect_database(filename)
+
     connection.execute(
         """
         CREATE TABLE IF NOT EXISTS items (
@@ -24,6 +25,37 @@ def create_tables(filename="pub_pos.db"):
         )
         """
     )
+
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS sales (
+            sale_id INTEGER PRIMARY KEY,
+            table_number INTEGER,
+            payment_method TEXT,
+            completed_at TEXT
+        )
+        """
+    )
+
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS sale_orders (
+            sale_order_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            order_id INTEGER NOT NULL,
+            sale_id INTEGER NOT NULL,
+            item_id INTEGER NOT NULL,
+            quantity INTEGER NOT NULL CHECK (quantity > 0),
+            discount TEXT,
+
+            FOREIGN KEY (sale_id)
+                REFERENCES sales(sale_id),
+
+            FOREIGN KEY (item_id)
+                REFERENCES items(item_id)
+        )
+        """
+    )
+
     connection.commit()
     connection.close()
 def save_item(item, filename="pub_pos.db"):
@@ -123,3 +155,62 @@ def load_menu_from_database(
         )
         menu.add_item(item)
     return menu
+def save_sale_to_database(
+    sale,
+    filename="pub_pos.db"
+):
+    if not sale.paid:
+        raise ValueError(
+            "Only completed sales can be saved."
+        )
+
+    connection = connect_database(filename)
+
+    try:
+        connection.execute(
+            """
+            INSERT INTO sales (
+                sale_id,
+                table_number,
+                payment_method,
+                completed_at
+            )
+            VALUES (?, ?, ?, ?)
+            """,
+            (
+                sale.sale_id,
+                sale.table,
+                sale.payment_method,
+                str(sale.completed_at)
+            )
+        )
+
+        for order in sale.orders:
+            connection.execute(
+                """
+                INSERT INTO sale_orders (
+                    order_id,
+                    sale_id,
+                    item_id,
+                    quantity,
+                    discount
+                )
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    order.order_id,
+                    sale.sale_id,
+                    order.item.item_id,
+                    order.quantity,
+                    order.discount
+                )
+            )
+
+        connection.commit()
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
