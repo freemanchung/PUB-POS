@@ -8,10 +8,16 @@ from menu_manager import (
     update_item_name,
     update_price,
 )
+from database import (
+    create_tables, 
+    load_menu_from_database
+)
 # load menu
 MENU_FILE = "menu.json"
 SALES_FILE = "sales.json"
-menu = load_menu(MENU_FILE)
+DATABASE_FILE = "pub_pos.db"
+create_tables(DATABASE_FILE)
+menu = load_menu_from_database(filename = DATABASE_FILE)
 current_sale = Sale(1, 1)
 # manager mode
 def manager_mode():
