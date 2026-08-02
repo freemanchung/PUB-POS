@@ -12,6 +12,7 @@ from database import (
     create_tables, 
     load_menu_from_database
 )
+from reports import display_report
 # load menu
 MENU_FILE = "menu.json"
 SALES_FILE = "sales.json"
@@ -219,8 +220,9 @@ def main():
         print("4. View Sale")
         print("5. Checkout")
         print("6. Manager Mode")
-        print("7. Exit")
-        choice = input("Enter your choice (1-7): ")
+        print("7. Reports")
+        print("8. Exit")
+        choice = input("Enter your choice (1-8): ").strip()
         if choice == '1':
             menu.display()
         elif choice == '2':
@@ -234,8 +236,9 @@ def main():
         elif choice == '6':
             manager_mode()
         elif choice == '7':
+            display_report()
+        elif choice == '8':
             say_goodbye()
-            break
         else:
             print("Invalid choice. Please try again.")
 main()
