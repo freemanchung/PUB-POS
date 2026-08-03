@@ -1,5 +1,5 @@
 from models import Item, Menu, Sale
-from storage import save_menu
+from storage import save_menu 
 def update_price(item: Item, new_price: float, menu: Menu, filename: str):
     item.price = new_price
     save_menu(menu, filename)
