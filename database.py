@@ -38,23 +38,25 @@ def create_tables(filename="pub_pos.db"):
     )
 
     connection.execute(
-        """
-        CREATE TABLE IF NOT EXISTS sale_orders (
-            sale_order_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            order_id INTEGER NOT NULL,
-            sale_id INTEGER NOT NULL,
-            item_id INTEGER NOT NULL,
-            quantity INTEGER NOT NULL CHECK (quantity > 0),
-            discount TEXT,
+    """
+    CREATE TABLE IF NOT EXISTS sale_orders (
+        sale_order_id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_id INTEGER NOT NULL,
+        sale_id INTEGER NOT NULL,
+        item_id INTEGER NOT NULL,
+        quantity INTEGER NOT NULL CHECK (quantity > 0),
+        unit_price REAL NOT NULL CHECK (unit_price >= 0),
+        line_total REAL NOT NULL CHECK (line_total >= 0),
+        discount TEXT,
 
-            FOREIGN KEY (sale_id)
-                REFERENCES sales(sale_id),
+        FOREIGN KEY (sale_id)
+            REFERENCES sales(sale_id),
 
-            FOREIGN KEY (item_id)
-                REFERENCES items(item_id)
-        )
-        """
+        FOREIGN KEY (item_id)
+            REFERENCES items(item_id)
     )
+    """
+)
 
     connection.commit()
     connection.close()
@@ -193,19 +195,22 @@ def save_sale_to_database(
                     sale_id,
                     item_id,
                     quantity,
+                    unit_price,
+                    line_total,
                     discount
                 )
-                VALUES (?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     order.order_id,
                     sale.sale_id,
                     order.item.item_id,
                     order.quantity,
+                    order.item.price,
+                    order.total_after_discount(),
                     order.discount
                 )
             )
-
         connection.commit()
 
     except Exception:
@@ -214,3 +219,38 @@ def save_sale_to_database(
 
     finally:
         connection.close()
+
+def delete_item(
+    item_id,
+    filename="pub_pos.db"
+):
+    connection = connect_database(filename)
+
+    try:
+        connection.execute(
+            """
+            DELETE FROM items
+            WHERE item_id = ?
+            """,
+            (item_id,)
+        )
+
+        connection.commit()
+
+    finally:
+        connection.close()
+
+def next_sale_id(filename="pub_pos.db"):
+    connection = connect_database(filename)
+
+    row = connection.execute(
+        """
+        SELECT COALESCE(MAX(sale_id), 0) + 1
+            AS next_id
+        FROM sales
+        """
+    ).fetchone()
+
+    connection.close()
+
+    return row["next_id"]

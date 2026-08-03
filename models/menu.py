@@ -14,6 +14,7 @@ class Menu:
 
         for item in self.items:
             item.display()
+        print(f"\n")
 
     def find_item(self, item_id):
         for item in self.items:

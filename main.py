@@ -1,25 +1,43 @@
 from models import Item, Order, Sale
-from storage import load_menu, save_menu, save_sale, save_receipt
-from menu_manager import (
-    add_item,
-    add_promo,
-    remove_item,
-    remove_promo,
-    update_item_name,
-    update_price,
-)
+from storage import load_menu, save_receipt
 from database import (
-    create_tables, 
-    load_menu_from_database
+    create_tables,
+    delete_item,
+    load_menu_from_database,
+    next_sale_id,
+    save_menu_to_database,
+    save_sale_to_database,
 )
 from reports import display_report
 # load menu
 MENU_FILE = "menu.json"
-SALES_FILE = "sales.json"
 DATABASE_FILE = "pub_pos.db"
+current_sale = Sale(
+    sale_id=next_sale_id(DATABASE_FILE),
+    table=None
+)
 create_tables(DATABASE_FILE)
-menu = load_menu_from_database(filename = DATABASE_FILE)
-current_sale = Sale(1, 1)
+
+menu = load_menu_from_database(
+    filename=DATABASE_FILE
+)
+
+if not menu.items:
+    print("Database menu is empty. Importing menu.json...")
+
+    json_menu = load_menu(MENU_FILE)
+
+    if json_menu is None:
+        raise SystemExit("Could not load menu.json.")
+
+    save_menu_to_database(
+        json_menu,
+        DATABASE_FILE
+    )
+
+    menu = load_menu_from_database(
+        filename=DATABASE_FILE
+    )
 # manager mode
 def manager_mode():
     while True:
@@ -66,19 +84,26 @@ def get_manager_item():
 def manager_add_item():
     name = input("Item name: ").strip()
     category = input("Category: ").strip()
+
     if not name or not category:
         print("Name and category cannot be empty.")
         return
+
     try:
         price = float(input("Price: £"))
     except ValueError:
         print("Price must be a number.")
         return
+
     if price < 0:
         print("Price cannot be negative.")
         return
+
     promo = input("Promo, or leave blank: ").strip()
-    instructions = input("Instructions, or leave blank: ").strip()
+    instructions = input(
+        "Instructions, or leave blank: "
+    ).strip()
+
     item = Item(
         item_id=menu.next_item_id(),
         name=name,
@@ -87,54 +112,108 @@ def manager_add_item():
         promo=promo or None,
         instructions=instructions or None
     )
-    add_item(menu, item, MENU_FILE)
+
+    menu.add_item(item)
+    save_menu_to_database(menu, DATABASE_FILE)
+
+    print(f"Added {item.name} to the menu.")
 def manager_update_price():
     item = get_manager_item()
+
     if item is None:
         return
+
     try:
         new_price = float(input("New price: £"))
     except ValueError:
         print("Price must be a number.")
         return
+
     if new_price < 0:
         print("Price cannot be negative.")
         return
-    update_price(item, new_price, menu, MENU_FILE)
+
+    item.price = new_price
+    save_menu_to_database(menu, DATABASE_FILE)
+
+    print(
+        f"Updated {item.name} to "
+        f"£{new_price:.2f}."
+    )
+
 def manager_update_name():
     item = get_manager_item()
+
     if item is None:
         return
+
     new_name = input("New name: ").strip()
+
     if not new_name:
         print("Name cannot be empty.")
         return
-    update_item_name(item, new_name, menu, MENU_FILE)
+
+    item.name = new_name
+    save_menu_to_database(menu, DATABASE_FILE)
+
+    print(f"Updated item name to {new_name}.")
 def manager_add_promo():
     item = get_manager_item()
+
     if item is None:
         return
-    promo_text = input("Promo description: ").strip()
+
+    promo_text = input(
+        "Promo description: "
+    ).strip()
+
     if not promo_text:
         print("Promo cannot be empty.")
         return
-    add_promo(item, promo_text, menu, MENU_FILE)
+
+    item.promo = promo_text
+    save_menu_to_database(menu, DATABASE_FILE)
+
+    print(
+        f"Added promo to {item.name}: "
+        f"{promo_text}"
+    )
 def manager_remove_promo():
     item = get_manager_item()
+
     if item is None:
         return
-    remove_promo(item, menu, MENU_FILE)
+
+    item.promo = None
+    save_menu_to_database(menu, DATABASE_FILE)
+
+    print(f"Removed promo from {item.name}.")
 def manager_remove_item():
     item = get_manager_item()
+
     if item is None:
         return
+
     confirmation = input(
-        f"Remove {item.name}? Enter y to confirm: "
+        f"Remove {item.name}? "
+        "Enter y to confirm: "
     ).strip().lower()
+
     if confirmation != "y":
         print("Removal cancelled.")
         return
-    remove_item(menu, item.item_id, MENU_FILE)
+
+    try:
+        menu.remove_item(item)
+        delete_item(
+            item.item_id,
+            DATABASE_FILE
+        )
+    except ValueError:
+        print("Item could not be removed.")
+        return
+
+    print(f"Removed {item.name}.")
 # add order to sale input
 def add_order_to_sale():
     menu.display()
@@ -201,7 +280,10 @@ def checkout_current_sale():
     completed = current_sale.complete(payment_method)
     if not completed:
         return
-    save_sale(current_sale, SALES_FILE)
+    save_sale_to_database(
+    current_sale,
+    DATABASE_FILE
+)
     receipt_filename = save_receipt(current_sale)
     print("\n"+current_sale.receipt_text())
     print(f"\nReceipt saved to {receipt_filename}.")
@@ -214,6 +296,7 @@ def checkout_current_sale():
     )
 def main():
     while True:
+        print("\n Welcome to the Pub POS System")
         print("1. View Menu")
         print("2. Add Order")
         print("3. Remove Last Order from Sale")
@@ -239,6 +322,7 @@ def main():
             display_report()
         elif choice == '8':
             say_goodbye()
+            break
         else:
             print("Invalid choice. Please try again.")
 main()

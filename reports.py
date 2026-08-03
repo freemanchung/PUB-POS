@@ -16,12 +16,10 @@ def get_total_revenue(filename="pub_pos.db"):
     row = connection.execute(
         """
         SELECT COALESCE(
-            SUM(sale_orders.quantity * items.price), 
+            SUM(line_total),
             0
-            ) AS total_revenue
-            FROM sale_orders
-            JOIN items 
-            ON sale_orders.item_id = items.item_id
+        ) AS total_revenue
+        FROM sale_orders
         """
     ).fetchone()
     connection.close()
@@ -62,10 +60,8 @@ def get_revenue_by_payment_method(
             sales.payment_method,
             COALESCE(
                 SUM(
-                    sale_orders.quantity
-                    * items.price
-                ),
-                0
+                    sale_orders.line_total
+                ), 0
             ) AS revenue
         FROM sales
         JOIN sale_orders
